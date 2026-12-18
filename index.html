@@ -1,0 +1,901 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090910">
+<title>RPS ARENA — Think Fast. Play Smart.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#090910;--panel:#12121d;--panel2:#191927;--text:#f4f2ff;
+  --muted:#9291a8;--purple:#a78bfa;--violet:#7955f5;
+  --green:#c6ff55;--orange:#ff8b52;--border:#ffffff16;
+  --shadow:0 20px 70px #0008;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  font-family:'Space Grotesk',sans-serif;color:var(--text);background:var(--bg);
+  min-height:100vh;overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;
+  background:radial-gradient(ellipse at 15% 15%,#6537a522,transparent 38%),
+  radial-gradient(ellipse at 85% 45%,#3b8d6720,transparent 35%),
+  radial-gradient(ellipse at 50% 100%,#8d4b2520,transparent 38%);
+}
+body:after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:10;opacity:.12;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E");
+}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'DM Mono',monospace}
+.muted{color:var(--muted)}
+.container{width:min(1160px,calc(100% - 40px));margin:auto}
+header{
+  height:76px;position:sticky;top:0;z-index:20;
+  border-bottom:1px solid var(--border);background:#090910dc;
+  backdrop-filter:blur(20px);
+}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-size:19px;font-weight:700;letter-spacing:-1px}
+.logo span{color:var(--green)}
+.logo small{display:block;font:9px 'DM Mono';letter-spacing:3px;color:var(--muted);margin-top:2px}
+nav{display:flex;gap:28px}
+nav a{font:11px 'DM Mono';letter-spacing:1px;color:var(--muted);transition:.2s}
+nav a:hover{color:var(--green)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.icon-btn,.secondary-btn{
+  border:1px solid var(--border);background:#ffffff08;border-radius:12px;
+  padding:10px 13px;transition:.2s;
+}
+.icon-btn:hover,.secondary-btn:hover{border-color:var(--purple);background:#a78bfa15}
+.hero{padding:76px 0 48px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:30px}
+.eyebrow{font:11px 'DM Mono';letter-spacing:3px;color:var(--green);display:flex;align-items:center;gap:10px}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 15px var(--green)}
+h1{font-size:clamp(48px,7.3vw,92px);line-height:.94;letter-spacing:-6px;margin:23px 0}
+h1 em{font-style:normal;color:var(--purple)}
+.hero p{color:var(--muted);font-size:15px;line-height:1.8;max-width:450px}
+.hero-actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.primary-btn{
+  background:var(--green);color:#11130b;border:0;border-radius:12px;
+  padding:15px 23px;font-weight:700;transition:.25s;box-shadow:0 0 25px #c6ff5520;
+}
+.primary-btn:hover{transform:translateY(-3px);box-shadow:0 10px 35px #c6ff5530}
+.primary-btn:active{transform:scale(.97)}
+.hero-art{height:300px;display:grid;place-items:center;position:relative}
+.orbit{width:260px;height:260px;border:1px solid #a78bfa45;border-radius:50%;display:grid;place-items:center;position:relative;animation:rotate 24s linear infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #a78bfa24;border-radius:50%}
+.orbit:before{inset:20px}.orbit:after{inset:48px}
+.orbit-center{font-size:100px;filter:drop-shadow(0 0 30px #a78bfa55);animation:counter 24s linear infinite}
+.float-symbol{position:absolute;font-size:33px;animation:float 4s ease-in-out infinite}
+.fs1{top:8%;left:5%}.fs2{right:2%;top:25%;animation-delay:1s}.fs3{bottom:3%;left:16%;animation-delay:2s}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes counter{to{transform:rotate(-360deg)}}
+@keyframes float{50%{transform:translateY(-16px) rotate(12deg)}}
+.section{padding:50px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}
+.section-head h2{font-size:30px;letter-spacing:-1.5px}
+.kicker{font:10px 'DM Mono';letter-spacing:2px;color:var(--purple);margin-bottom:8px}
+.game-shell{
+  background:linear-gradient(145deg,#171725,#10101a);
+  border:1px solid var(--border);border-radius:25px;padding:24px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.game-shell:before{content:"";position:absolute;width:350px;height:350px;right:-180px;top:-180px;background:#8a5cff15;filter:blur(50px);border-radius:50%;pointer-events:none}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.mode-select{
+  background:#ffffff09;color:var(--text);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;outline:none;
+}
+.mode-select option{background:#151522}
+.match-label{font:10px 'DM Mono';letter-spacing:1px;color:var(--muted)}
+.progress{display:flex;gap:5px;margin-top:9px}
+.progress i{width:20px;height:5px;background:#ffffff18;border-radius:5px}
+.progress i.active{background:var(--green);box-shadow:0 0 10px #c6ff5570}
+.score-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:25px}
+.score-box{background:#ffffff07;border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+.score-box strong{display:block;font-size:28px;letter-spacing:-1px}
+.score-box small{font:9px 'DM Mono';color:var(--muted);letter-spacing:1px}
+.score-box:nth-child(1) strong{color:var(--green)}
+.score-box:nth-child(2) strong{color:var(--orange)}
+.arena{
+  display:grid;grid-template-columns:1fr 80px 1fr;gap:15px;
+  align-items:center;text-align:center;padding:20px 0;
+}
+.combatant{min-width:0}
+.combatant-name{font:10px 'DM Mono';letter-spacing:2px;color:var(--muted)}
+.combatant-name span{color:var(--green)}
+.choice-display{
+  height:170px;display:grid;place-items:center;font-size:86px;
+  margin:12px 0;border-radius:22px;background:#ffffff06;
+  border:1px solid #ffffff0d;transition:.3s;
+}
+.choice-display.winner{border-color:#c6ff5570;box-shadow:0 0 35px #c6ff5520;animation:winpulse 1s infinite alternate}
+.choice-display.loser{opacity:.45;filter:grayscale(1)}
+.choice-display.draw{border-color:#a78bfa80;animation:drawpulse .5s}
+@keyframes winpulse{to{box-shadow:0 0 35px #c6ff5550;transform:scale(1.025)}}
+@keyframes drawpulse{50%{transform:rotate(5deg) scale(1.04)}}
+.choice-caption{font-size:12px;color:var(--muted);min-height:18px}
+.versus{font-size:23px;font-weight:700;color:var(--purple);font-style:italic}
+.versus small{display:block;font:9px 'DM Mono';letter-spacing:2px;color:var(--muted);margin-top:5px}
+.status{
+  text-align:center;min-height:58px;margin:15px 0 22px;
+}
+.status strong{font-size:23px;letter-spacing:-.7px}
+.status p{font-size:12px;color:var(--muted);margin-top:5px}
+.move-title{text-align:center;font:10px 'DM Mono';letter-spacing:2px;color:var(--muted);margin-bottom:13px}
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.move-btn{
+  background:#ffffff07;border:1px solid var(--border);border-radius:17px;
+  padding:17px 8px;transition:.2s;position:relative;overflow:hidden;
+}
+.move-btn:hover:not(:disabled){transform:translateY(-5px);border-color:var(--purple);background:#a78bfa12}
+.move-btn:active:not(:disabled){transform:scale(.96)}
+.move-btn:disabled{opacity:.45;cursor:not-allowed}
+.move-btn .emoji{display:block;font-size:36px;margin-bottom:8px}
+.move-btn strong{font-size:13px}
+.move-btn small{display:block;color:var(--muted);font:9px 'DM Mono';margin-top:4px}
+.game-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.key-hint{font:10px 'DM Mono';color:var(--muted)}
+.key{padding:3px 6px;border:1px solid var(--border);border-radius:5px;color:var(--text)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.result-line{color:var(--green)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:#12121d;border:1px solid var(--border);border-radius:20px;padding:22px}
+.panel h3{font-size:18px;margin-bottom:5px}
+.panel-sub{font-size:11px;color:var(--muted);margin-bottom:20px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#ffffff07;border-radius:12px;padding:15px}
+.stat strong{font-size:27px;display:block}
+.stat small{font:9px 'DM Mono';letter-spacing:1px;color:var(--muted)}
+.history-list{display:flex;flex-direction:column;gap:8px}
+.history-row{display:grid;grid-template-columns:35px 1fr auto;gap:10px;align-items:center;padding:11px;background:#ffffff06;border-radius:11px;font-size:12px}
+.history-icon{font-size:20px}
+.outcome{font:10px 'DM Mono';letter-spacing:1px}
+.win{color:var(--green)}.loss{color:var(--orange)}.draw-text{color:var(--purple)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:12px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rule{border:1px solid var(--border);border-radius:18px;padding:22px;background:#ffffff05;transition:.25s}
+.rule:hover{transform:translateY(-5px);border-color:#a78bfa66}
+.rule .emoji{font-size:43px;margin-bottom:15px}
+.rule h3{font-size:16px;margin-bottom:6px}
+.rule p{font-size:12px;color:var(--muted);line-height:1.7}
+.rule small{display:inline-block;margin-top:13px;color:var(--green);font:9px 'DM Mono';letter-spacing:1px}
+footer{border-top:1px solid var(--border);padding:30px 0;color:var(--muted);font:10px 'DM Mono';letter-spacing:1px}
+.footer-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{
+  position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+  background:#222234;border:1px solid #ffffff25;padding:12px 18px;
+  border-radius:12px;font-size:12px;opacity:0;pointer-events:none;
+  transition:.3s;z-index:50;box-shadow:var(--shadow);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{
+  position:fixed;inset:0;background:#000b;backdrop-filter:blur(8px);
+  display:none;place-items:center;z-index:60;padding:20px;
+}
+.modal-backdrop.open{display:grid}
+.modal{width:min(390px,100%);background:#171725;border:1px solid var(--border);border-radius:20px;padding:25px;box-shadow:var(--shadow)}
+.modal h3{font-size:22px;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.modal-actions{display:flex;justify-content:end;gap:9px}
+.modal input{width:100%;padding:12px;background:#ffffff09;color:white;border:1px solid var(--border);border-radius:10px;margin-bottom:15px;outline:none}
+.countdown{font-size:75px;color:var(--green);font-weight:700;animation:count .5s ease}
+@keyframes count{from{transform:scale(1.7);opacity:0}to{transform:scale(1);opacity:1}}
+.particle{position:fixed;z-index:40;pointer-events:none;font-size:20px;animation:particle 1.3s ease-out forwards}
+@keyframes particle{to{transform:translate(var(--x),var(--y)) rotate(450deg);opacity:0}}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+@media(max-width:760px){
+ nav{gap:12px}nav a{font-size:9px}
+ .hero-grid{grid-template-columns:1fr}.hero-art{height:190px}
+ .orbit{width:170px;height:170px}.orbit-center{font-size:70px}
+ h1{letter-spacing:-3px}
+ .arena{grid-template-columns:1fr 42px 1fr;gap:7px}
+ .choice-display{height:125px;font-size:65px}
+ .two-col{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .container{width:calc(100% - 26px)}
+ header{height:65px}.nav{gap:8px}nav{gap:9px}nav a{font-size:8px;letter-spacing:0}
+ .logo{font-size:15px}.nav-right{gap:5px}
+ .icon-btn{padding:8px}
+ .hero{padding-top:48px}h1{font-size:54px}
+ .game-shell{padding:14px;border-radius:18px}
+ .score-strip{gap:6px}.score-box{padding:10px 4px}.score-box strong{font-size:22px}.score-box small{font-size:8px}
+ .choice-display{height:100px;font-size:52px;border-radius:14px}
+ .arena{grid-template-columns:1fr 30px 1fr}
+ .versus{font-size:17px}
+ .move-btn{padding:13px 4px}.move-btn .emoji{font-size:30px}
+ .move-btn strong{font-size:11px}
+ .rules{grid-template-columns:1fr}
+ .section-head h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="container nav">
+  <a href="#" class="logo">RPS <span>ARENA</span><small>THE ULTIMATE SHOWDOWN</small></a>
+  <nav>
+   <a href="#game">PLAY</a>
+   <a href="#leaderboard">STATS</a>
+   <a href="#how">HOW TO PLAY</a>
+  </nav>
+  <div class="nav-right">
+   <button class="icon-btn" id="soundToggle" aria-label="Toggle sound">🔊</button>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="hero container">
+ <div class="hero-grid">
+  <div>
+   <div class="eyebrow"><span class="dot"></span> THE CLASSIC. REIMAGINED.</div>
+   <h1>THINK FAST.<br><em>PLAY SMART.</em></h1>
+   <p>Three moves. One winner. Endless rematches. Step into the arena and prove your instincts are unbeatable.</p>
+   <div class="hero-actions">
+    <button class="primary-btn" onclick="document.querySelector('#game').scrollIntoView({behavior:'smooth'})">PLAY NOW ↗</button>
+    <button class="secondary-btn" onclick="document.querySelector('#how').scrollIntoView({behavior:'smooth'})">HOW TO PLAY</button>
+   </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+   <span class="float-symbol fs1">✦</span><span class="float-symbol fs2">◈</span><span class="float-symbol fs3">✳</span>
+   <div class="orbit"><div class="orbit-center">✊</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="section container" id="game">
+ <div class="section-head">
+  <div><div class="kicker">01 / THE ARENA</div><h2>Enter the showdown.</h2></div>
+  <div class="mono muted" style="font-size:10px">● LIVE GAME</div>
+ </div>
+ <div class="game-shell">
+  <div class="game-top">
+   <div>
+    <div class="match-label">MATCH FORMAT</div>
+    <select class="mode-select" id="modeSelect" aria-label="Game mode">
+     <option value="classic">Classic — Unlimited</option>
+     <option value="3">Best of 3</option>
+     <option value="5">Best of 5</option>
+     <option value="10">Best of 10</option>
+    </select>
+   </div>
+   <div style="text-align:right">
+    <div class="match-label" id="matchLabel">CLASSIC MATCH</div>
+    <div class="progress" id="progress"></div>
+   </div>
+  </div>
+
+  <div class="score-strip">
+   <div class="score-box"><strong id="playerScore">0</strong><small>YOUR WINS</small></div>
+   <div class="score-box"><strong id="computerScore">0</strong><small>CPU WINS</small></div>
+   <div class="score-box"><strong id="drawScore">0</strong><small>DRAWS</small></div>
+   <div class="score-box"><strong id="roundScore">0</strong><small>ROUNDS</small></div>
+  </div>
+
+  <div class="arena">
+   <div class="combatant">
+    <div class="combatant-name"><span id="playerNameLabel">YOU</span> / PLAYER</div>
+    <div class="choice-display" id="playerDisplay">✊</div>
+    <div class="choice-caption" id="playerCaption">Your move awaits</div>
+   </div>
+   <div class="versus">VS<small>ROUND <span id="roundNumber">01</span></small></div>
+   <div class="combatant">
+    <div class="combatant-name">COMPUTER / <span>CPU</span></div>
+    <div class="choice-display" id="computerDisplay">🤖</div>
+    <div class="choice-caption" id="computerCaption">Ready to challenge</div>
+   </div>
+  </div>
+
+  <div class="status" aria-live="polite">
+   <strong id="resultTitle">Make your move.</strong>
+   <p id="resultSubtitle">Choose your weapon. Trust your instincts.</p>
+  </div>
+
+  <div class="move-title">— SELECT YOUR MOVE —</div>
+  <div class="moves">
+   <button class="move-btn" data-move="rock"><span class="emoji">✊</span><strong>ROCK</strong><small>PRESS 1</small></button>
+   <button class="move-btn" data-move="paper"><span class="emoji">✋</span><strong>PAPER</strong><small>PRESS 2</small></button>
+   <button class="move-btn" data-move="scissors"><span class="emoji">✌️</span><strong>SCISSORS</strong><small>PRESS 3</small></button>
+  </div>
+
+  <div class="game-bottom">
+   <div class="key-hint">SHORTCUTS: <span class="key">1</span> ROCK &nbsp; <span class="key">2</span> PAPER &nbsp; <span class="key">3</span> SCISSORS</div>
+   <div class="actions">
+    <button class="secondary-btn" id="newGameBtn">↻ New game</button>
+    <button class="secondary-btn" id="rematchBtn">Rematch ↗</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section container" id="leaderboard">
+ <div class="section-head">
+  <div><div class="kicker">02 / YOUR PERFORMANCE</div><h2>The scoreboard.</h2></div>
+  <span class="mono muted" style="font-size:10px">SAVED LOCALLY ●</span>
+ </div>
+ <div class="two-col">
+  <div class="panel">
+   <h3>Career statistics</h3>
+   <div class="panel-sub">Your arena performance at a glance.</div>
+   <div class="stats-grid">
+    <div class="stat"><strong id="statWins">0</strong><small>TOTAL VICTORIES</small></div>
+    <div class="stat"><strong id="statRate">0%</strong><small>WIN RATE</small></div>
+    <div class="stat"><strong id="statStreak">0</strong><small>BEST STREAK</small></div>
+    <div class="stat"><strong id="statGames">0</strong><small>GAMES PLAYED</small></div>
+   </div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px">
+    <span class="muted mono" style="font-size:10px">PERSISTENT PLAYER DATA</span>
+    <button class="secondary-btn" id="resetStatsBtn" style="font-size:11px">Reset stats</button>
+   </div>
+  </div>
+  <div class="panel">
+   <h3>Recent rounds</h3>
+   <div class="panel-sub">Your latest battles, newest first.</div>
+   <div class="history-list" id="historyList">
+    <div class="empty">Your first battle is waiting.<br>Make a move to begin!</div>
+   </div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:18px">
+  <h3>Match history</h3>
+  <div class="panel-sub">Completed matches, separate from individual rounds.</div>
+  <div class="history-list" id="matchHistory">
+   <div class="empty">No completed matches yet.</div>
+  </div>
+ </div>
+</section>
+
+<section class="section container" id="how">
+ <div class="section-head">
+  <div><div class="kicker">03 / THE RULES</div><h2>Three moves. Simple rules.</h2></div>
+ </div>
+ <div class="rules">
+  <article class="rule"><div class="emoji">✊</div><h3>Rock</h3><p>A solid choice. Rock crushes scissors and takes the round.</p><small>BEATS SCISSORS ↗</small></article>
+  <article class="rule"><div class="emoji">✋</div><h3>Paper</h3><p>Play it smart. Paper wraps rock and claims the win.</p><small>BEATS ROCK ↗</small></article>
+  <article class="rule"><div class="emoji">✌️</div><h3>Scissors</h3><p>Cut through the competition. Scissors slices paper.</p><small>BEATS PAPER ↗</small></article>
+ </div>
+ <p class="muted" style="text-align:center;font-size:12px;margin-top:20px">Same move? It's a draw. Different move? May the best strategy win.</p>
+</section>
+</main>
+
+<footer><div class="container footer-inner"><span>RPS ARENA © 2026 — BUILT FOR THE BOLD.</span><span>THINK FAST. PLAY SMART. REPEAT.</span></div></footer>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-backdrop" id="modalBackdrop">
+ <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <h3 id="modalTitle">Are you sure?</h3>
+  <p id="modalMessage">This action cannot be undone.</p>
+  <div id="modalInputWrap" hidden><input id="nicknameInput" maxlength="18" placeholder="Enter your nickname"></div>
+  <div class="modal-actions">
+   <button class="secondary-btn" id="modalCancel">Cancel</button>
+   <button class="primary-btn" id="modalConfirm">Confirm</button>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+/* ==========================================================
+   RPS ARENA — GAME ENGINE
+   State machine: IDLE -> COUNTDOWN -> REVEALING -> RESULT
+   RESULT -> IDLE or GAME_OVER
+   GAME_OVER -> IDLE
+   ========================================================== */
+
+const STORAGE_KEY = "rpsArena.v1";
+const MOVES = {
+  rock:     {emoji:"✊", label:"Rock"},
+  paper:    {emoji:"✋", label:"Paper"},
+  scissors: {emoji:"✌️", label:"Scissors"}
+};
+const BEATS = {
+  rock:"scissors",
+  paper:"rock",
+  scissors:"paper"
+};
+const ALLOWED = {
+  IDLE:["COUNTDOWN"],
+  COUNTDOWN:["REVEALING","IDLE"],
+  REVEALING:["RESULT","IDLE"],
+  RESULT:["IDLE","GAME_OVER"],
+  GAME_OVER:["IDLE"]
+};
+
+let state = "IDLE";
+let timers = [];
+let soundEnabled = true;
+let volume = 0.18;
+let audioContext = null;
+let lastMatch = null;
+let playerName = "YOU";
+
+const freshStats = () => ({
+  wins:0, losses:0, draws:0, rounds:0,
+  currentStreak:0, bestStreak:0,
+  roundHistory:[], matchHistory:[],
+  nickname:"YOU", sound:true, volume:0.18
+});
+
+let stats = loadGame();
+let match = {player:0,computer:0,draws:0,rounds:0};
+let mode = "classic";
+let playerMove = null;
+let computerMove = null;
+let lastOutcome = null;
+let roundLocked = false;
+
+const $ = id => document.getElementById(id);
+
+function loadGame(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return freshStats();
+    const data = JSON.parse(raw);
+    const base = freshStats();
+    return {
+      ...base,...data,
+      roundHistory:Array.isArray(data.roundHistory)?data.roundHistory.slice(0,10):[],
+      matchHistory:Array.isArray(data.matchHistory)?data.matchHistory.slice(0,10):[]
+    };
+  }catch(error){
+    console.warn("Could not load saved game data:",error);
+    return freshStats();
+  }
+}
+
+function saveGame(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(stats));
+    return true;
+  }catch(error){
+    console.warn("Could not save game data:",error);
+    toast("Local storage unavailable — scores may not persist.");
+    return false;
+  }
+}
+
+/* All state changes pass through this function. */
+function transitionTo(next){
+  if(!ALLOWED[state]?.includes(next)){
+    console.warn(`Invalid game transition: ${state} -> ${next}`);
+    return false;
+  }
+  state = next;
+  renderGame();
+  return true;
+}
+
+function clearTimers(){
+  timers.forEach(clearTimeout);
+  timers = [];
+}
+function later(fn,delay){
+  const id = setTimeout(fn,delay);
+  timers.push(id);
+  return id;
+}
+
+function generateComputerMove(){
+  const choices = Object.keys(MOVES);
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+
+function determineWinner(player,computer){
+  if(player===computer) return "draw";
+  return BEATS[player]===computer ? "win" : "loss";
+}
+
+function getTargetWins(){
+  if(mode==="classic") return Infinity;
+  return Math.ceil(Number(mode)/2);
+}
+
+function getModeLabel(){
+  return mode==="classic"?"Classic":`Best of ${mode}`;
+}
+
+function selectPlayerMove(move){
+  if(!MOVES[move] || state!=="IDLE" || roundLocked) return;
+  startRound(move);
+}
+
+function startRound(move){
+  if(state!=="IDLE" || roundLocked) return;
+  roundLocked=true;
+  playerMove=move;
+  computerMove=generateComputerMove();
+  lastOutcome=null;
+  if(!transitionTo("COUNTDOWN")){roundLocked=false;return;}
+
+  $("resultTitle").innerHTML='<span class="countdown">3</span>';
+  $("resultSubtitle").textContent="Get ready...";
+  playTone(440,.09,"sine");
+
+  const count=["2","1","GO!"];
+  count.forEach((number,index)=>{
+    later(()=>{
+      if(state!=="COUNTDOWN")return;
+      $("resultTitle").innerHTML=`<span class="countdown">${number}</span>`;
+      $("resultSubtitle").textContent=number==="GO!"?"MAKE YOUR MOVE!":"Lock in your choice...";
+      playTone(number==="GO!"?760:440,.08,"sine");
+    },(index+1)*650);
+  });
+
+  later(()=>{
+    if(state!=="COUNTDOWN")return;
+    transitionTo("REVEALING");
+    $("playerDisplay").textContent="❔";
+    $("computerDisplay").textContent="❔";
+    $("playerCaption").textContent="Locked in";
+    $("computerCaption").textContent="Choosing...";
+    $("resultTitle").textContent="REVEALING...";
+    $("resultSubtitle").textContent="The arena holds its breath.";
+    playTone(280,.15,"triangle");
+
+    later(()=>{
+      if(state!=="REVEALING")return;
+      revealRound();
+    },650);
+  },2100);
+}
+
+function revealRound(){
+  $("playerDisplay").textContent=MOVES[playerMove].emoji;
+  $("computerDisplay").textContent=MOVES[computerMove].emoji;
+  $("playerCaption").textContent=MOVES[playerMove].label;
+  $("computerCaption").textContent=MOVES[computerMove].label;
+  lastOutcome=determineWinner(playerMove,computerMove);
+  updateScore(lastOutcome);
+  transitionTo("RESULT");
+  playOutcomeSound(lastOutcome);
+  animateOutcome(lastOutcome);
+  saveGame();
+  renderAll();
+  renderGame();
+  roundLocked=false;
+
+  const target=getTargetWins();
+  const matchFinished=mode!=="classic" &&
+    (match.player>=target || match.computer>=target);
+
+  if(matchFinished){
+    finishMatch(match.player>=target?"win":"loss");
+  }else{
+    const messages={
+      win:["Brilliant move!","You're on fire!","That's how it's done!","Big brain energy!"],
+      loss:["The CPU got this one.","A worthy opponent.","Shake it off. Next round!"],
+      draw:["Great minds think alike.","Dead even!","Nobody takes this round."]
+    };
+    const arr=messages[lastOutcome];
+    $("resultTitle").textContent=lastOutcome==="win"?"YOU WIN THIS ROUND!":
+      lastOutcome==="loss"?"CPU TAKES THE ROUND":"IT'S A DRAW!";
+    $("resultSubtitle").textContent=arr[Math.floor(Math.random()*arr.length)]+" Choose your next move.";
+    later(()=>{
+      if(state==="RESULT"){
+        transitionTo("IDLE");
+        renderGame();
+      }
+    },1800);
+  }
+}
+
+function updateScore(outcome){
+  stats.rounds++;
+  match.rounds++;
+  if(outcome==="win"){
+    stats.wins++;match.player++;
+    stats.currentStreak++;
+    stats.bestStreak=Math.max(stats.bestStreak,stats.currentStreak);
+  }else if(outcome==="loss"){
+    stats.losses++;match.computer++;
+    stats.currentStreak=0;
+  }else{
+    stats.draws++;match.draws++;
+  }
+  const entry={
+    id:Date.now()+Math.random(),
+    player:playerMove,computer:computerMove,
+    outcome,time:new Date().toLocaleString()
+  };
+  stats.roundHistory.unshift(entry);
+  stats.roundHistory=stats.roundHistory.slice(0,10);
+}
+
+function finishMatch(outcome){
+  const record={
+    mode:getModeLabel(),outcome,
+    player:match.player,computer:match.computer,
+    rounds:match.rounds,time:new Date().toLocaleString()
+  };
+  stats.matchHistory.unshift(record);
+  stats.matchHistory=stats.matchHistory.slice(0,10);
+  lastMatch=record;
+  saveGame();
+  renderAll();
+  later(()=>{
+    if(state!=="RESULT")return;
+    transitionTo("GAME_OVER");
+    $("resultTitle").textContent=outcome==="win"?"🏆 MATCH VICTORY!":"MATCH OVER";
+    $("resultSubtitle").textContent=outcome==="win"
+      ?"You conquered the arena. Time for another?"
+      :"The CPU takes this match. Ready for redemption?";
+    toast(outcome==="win"?"Arena champion!":"Good game. Run it back!");
+    if(outcome==="win")confetti();
+  },400);
+}
+
+function animateOutcome(outcome){
+  ["playerDisplay","computerDisplay"].forEach(id=>{
+    $(id).classList.remove("winner","loser","draw");
+  });
+  if(outcome==="draw"){
+    $("playerDisplay").classList.add("draw");
+    $("computerDisplay").classList.add("draw");
+  }else{
+    const winner=outcome==="win"?"playerDisplay":"computerDisplay";
+    const loser=outcome==="win"?"computerDisplay":"playerDisplay";
+    $(winner).classList.add("winner");
+    $(loser).classList.add("loser");
+  }
+  if(outcome==="win")particles();
+}
+
+function renderGame(){
+  $("playerScore").textContent=match.player;
+  $("computerScore").textContent=match.computer;
+  $("drawScore").textContent=match.draws;
+  $("roundScore").textContent=match.rounds;
+  $("roundNumber").textContent=String(match.rounds+1).padStart(2,"0");
+  $("playerNameLabel").textContent=playerName;
+  $("matchLabel").textContent=mode==="classic"?"CLASSIC MATCH":`${getModeLabel().toUpperCase()} MATCH`;
+  const target=getTargetWins();
+  $("progress").innerHTML=mode==="classic"?
+    '<i class="active"></i><i class="active"></i><i class="active"></i>':
+    Array.from({length:target},(_,i)=>
+      `<i class="${i<match.player?"active":""}"></i>`).join("")+
+    `<span style="font:9px 'DM Mono';color:#9291a8;margin-left:7px">${Math.max(0,target-match.player)} TO WIN</span>`;
+
+  document.querySelectorAll(".move-btn").forEach(btn=>{
+    btn.disabled=state!=="IDLE";
+  });
+}
+
+function renderAll(){
+  $("statWins").textContent=stats.wins;
+  const decided=stats.wins+stats.losses;
+  $("statRate").textContent=(decided?Math.round(stats.wins/decided*100):0)+"%";
+  $("statStreak").textContent=stats.bestStreak;
+  $("statGames").textContent=stats.matchHistory.length;
+
+  $("historyList").innerHTML=stats.roundHistory.length?
+    stats.roundHistory.map((r,i)=>`
+      <div class="history-row">
+       <div class="history-icon">${MOVES[r.player]?.emoji||"?"}</div>
+       <div><strong>${MOVES[r.player]?.label||"?"} vs ${MOVES[r.computer]?.label||"?"}</strong>
+        <div class="muted" style="font-size:10px;margin-top:3px">${r.time||""}</div></div>
+       <span class="outcome ${r.outcome==="win"?"win":r.outcome==="loss"?"loss":"draw-text"}">${r.outcome.toUpperCase()}</span>
+      </div>`).join(""):'<div class="empty">Your first battle is waiting.<br>Make a move to begin!</div>';
+
+  $("matchHistory").innerHTML=stats.matchHistory.length?
+    stats.matchHistory.map(m=>`
+      <div class="history-row">
+       <div class="history-icon">${m.outcome==="win"?"🏆":"⚔️"}</div>
+       <div><strong>${m.mode} · ${m.player} — ${m.computer}</strong>
+        <div class="muted" style="font-size:10px;margin-top:3px">${m.rounds} rounds · ${m.time||""}</div></div>
+       <span class="outcome ${m.outcome==="win"?"win":"loss"}">${m.outcome==="win"?"VICTORY":"DEFEAT"}</span>
+      </div>`).join(""):'<div class="empty">No completed matches yet.</div>';
+
+  $("soundToggle").textContent=soundEnabled?"🔊":"🔇";
+  $("soundToggle").setAttribute("aria-label",soundEnabled?"Mute sound":"Enable sound");
+}
+
+function resetGame(){
+  clearTimers();
+  if(state!=="IDLE"){
+    if(ALLOWED[state]?.includes("IDLE"))transitionTo("IDLE");
+    else state="IDLE";
+  }
+  playerMove=null;computerMove=null;lastOutcome=null;roundLocked=false;
+  match={player:0,computer:0,draws:0,rounds:0};
+  $("playerDisplay").textContent="✊";
+  $("computerDisplay").textContent="🤖";
+  $("playerCaption").textContent="Your move awaits";
+  $("computerCaption").textContent="Ready to challenge";
+  $("resultTitle").textContent="Make your move.";
+  $("resultSubtitle").textContent="Choose your weapon. Trust your instincts.";
+  document.querySelectorAll(".choice-display").forEach(el=>el.classList.remove("winner","loser","draw"));
+  renderGame();
+}
+
+function changeMode(next){
+  if(!["classic","3","5","10"].includes(next))return;
+  mode=next;
+  resetGame();
+  toast(`${getModeLabel()} started.`);
+}
+
+function rematch(){
+  if(!lastMatch){
+    toast("Finish a match first to unlock rematch.");
+    return;
+  }
+  resetGame();
+  toast("Rematch! Make your move.");
+}
+
+function particles(){
+  const symbols=["✦","✧","●","✳","◆"];
+  for(let i=0;i<20;i++){
+    const p=document.createElement("span");
+    p.className="particle";
+    p.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    p.style.left=(35+Math.random()*30)+"vw";
+    p.style.top=(40+Math.random()*30)+"vh";
+    p.style.setProperty("--x",(Math.random()*400-200)+"px");
+    p.style.setProperty("--y",(Math.random()*-300-40)+"px");
+    p.style.color=i%2?"#c6ff55":"#a78bfa";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),1400);
+  }
+}
+
+function confetti(){
+  const chars=["✦","◆","●","✧","✳"];
+  for(let i=0;i<65;i++){
+    const p=document.createElement("span");
+    p.className="particle";
+    p.textContent=chars[i%chars.length];
+    p.style.left=Math.random()*100+"vw";
+    p.style.top="-20px";
+    p.style.setProperty("--x",(Math.random()*250-125)+"px");
+    p.style.setProperty("--y",(Math.random()*85+40)+"vh");
+    p.style.color=["#c6ff55","#a78bfa","#ff8b52"][i%3];
+    p.style.animationDuration=(1.5+Math.random()*1.5)+"s";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),3200);
+  }
+}
+
+/* Sound is generated locally with Web Audio. */
+function playTone(frequency,duration,type="sine",gain=volume){
+  if(!soundEnabled)return;
+  try{
+    audioContext ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(audioContext.state==="suspended")audioContext.resume();
+    const oscillator=audioContext.createOscillator();
+    const amplifier=audioContext.createGain();
+    oscillator.type=type;
+    oscillator.frequency.value=frequency;
+    amplifier.gain.setValueAtTime(gain,audioContext.currentTime);
+    amplifier.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+    oscillator.connect(amplifier);
+    amplifier.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime+duration);
+  }catch(error){console.warn("Audio unavailable",error);}
+}
+function playOutcomeSound(outcome){
+  const patterns={
+    win:[[550,.12],[700,.16],[900,.22]],
+    loss:[[400,.15],[300,.2],[220,.25]],
+    draw:[[440,.12],[440,.12]]
+  };
+  patterns[outcome].forEach((tone,i)=>{
+    later(()=>playTone(tone[0],tone[1],"triangle"),i*130);
+  });
+}
+
+let toastTimer;
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2500);
+}
+
+/* Confirmation and nickname modal. */
+let modalCallback=null;
+function showModal(title,message,confirmText,callback,withInput=false){
+  $("modalTitle").textContent=title;
+  $("modalMessage").textContent=message;
+  $("modalConfirm").textContent=confirmText;
+  $("modalInputWrap").hidden=!withInput;
+  $("nicknameInput").value=playerName==="YOU"?"":playerName;
+  modalCallback=callback;
+  $("modalBackdrop").classList.add("open");
+  if(withInput)$("nicknameInput").focus();
+}
+function closeModal(){
+  $("modalBackdrop").classList.remove("open");
+  modalCallback=null;
+}
+$("modalCancel").addEventListener("click",closeModal);
+$("modalConfirm").addEventListener("click",()=>{
+  if(modalCallback){
+    const callback=modalCallback;
+    closeModal();
+    callback();
+  }
+});
+$("modalBackdrop").addEventListener("click",e=>{
+  if(e.target===$("modalBackdrop"))closeModal();
+});
+
+/* Event listeners. */
+document.querySelectorAll(".move-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    playTone(350,.06,"square",.08);
+    selectPlayerMove(btn.dataset.move);
+  });
+});
+
+$("modeSelect").addEventListener("change",e=>changeMode(e.target.value));
+$("newGameBtn").addEventListener("click",()=>{
+  if(match.rounds>0){
+    showModal("Start a new game?","Your current match progress will be discarded. Career stats remain safe.","New game",resetGame);
+  }else resetGame();
+});
+$("rematchBtn").addEventListener("click",rematch);
+
+$("soundToggle").addEventListener("click",()=>{
+  soundEnabled=!soundEnabled;
+  stats.sound=soundEnabled;
+  saveGame();
+  renderAll();
+  if(soundEnabled)playTone(600,.1);
+  toast(soundEnabled?"Sound enabled":"Sound muted");
+});
+
+$("resetStatsBtn").addEventListener("click",()=>{
+  showModal("Reset all statistics?","This permanently deletes your saved scores, round history, and completed match history.","Reset everything",()=>{
+    const keepName=stats.nickname;
+    const keepSound=soundEnabled;
+    stats=freshStats();
+    stats.nickname=keepName;
+    stats.sound=keepSound;
+    playerName=keepName;
+    saveGame();
+    resetGame();
+    renderAll();
+    toast("Your statistics have been reset.");
+  });
+});
+
+document.addEventListener("keydown",e=>{
+  if($("modalBackdrop").classList.contains("open")){
+    if(e.key==="Escape")closeModal();
+    return;
+  }
+  if(e.target.matches("input,select,textarea"))return;
+  const shortcuts={"1":"rock","2":"paper","3":"scissors"};
+  if(shortcuts[e.key])selectPlayerMove(shortcuts[e.key]);
+  if(e.key==="Escape" && state!=="IDLE")resetGame();
+});
+
+/* Initial preferences and UI. */
+soundEnabled=stats.sound!==false;
+volume=Number.isFinite(stats.volume)?Math.max(0,Math.min(1,stats.volume)):.18;
+playerName=stats.nickname||"YOU";
+mode="classic";
+$("modeSelect").value=mode;
+renderGame();
+renderAll();
+</script>
+</body>
+</html>
